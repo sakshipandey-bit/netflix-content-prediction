@@ -1,6 +1,9 @@
 # netflix-content-prediction
 Machine Learning Classification System to Predict Netflix Content Types (Movie vs TV Show).
 
+Your project URL: 
+https://netflix-content-prediction.onrender.com
+
 ## About the Project
 
 This project is part of my Artificial Intelligence Internship at **Auspify Technologies**.
