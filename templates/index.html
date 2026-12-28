@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Netflix Content Predictor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <nav>
+
+        <a class="brand" href="/">
+            NETFLIX <span>INSIGHTS</span>
+        </a>
+
+        <small>MACHINE LEARNING CLASSIFIER</small>
+
+    </nav>
+
+
+    <main>
+
+        <!-- HERO SECTION -->
+
+        <header>
+
+            <p class="eyebrow">
+                CONTENT INTELLIGENCE
+            </p>
+
+            <h1>
+                Movie or <em>TV Show?</em>
+            </h1>
+
+            <p>
+                Search a Netflix title and let our
+                machine-learning model predict its content type.
+            </p>
+
+        </header>
+
+
+        <!-- SEARCH AND RESULT SECTION -->
+
+        <section class="layout">
+
+            <!-- SEARCH FORM -->
+
+            <div class="panel">
+
+                <p class="eyebrow">
+                    TITLE SEARCH
+                </p>
+
+                <h2>
+                    Find your title
+                </h2>
+
+                <form method="POST" action="/">
+
+                    <label for="title">
+                        Netflix title
+                    </label>
+
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        placeholder="e.g. Stranger Things"
+                        value="{{ searched_title }}"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <button type="submit">
+                        PREDICT CONTENT TYPE
+                        <span>→</span>
+                    </button>
+
+                </form>
+
+                <p class="search-note">
+                    Search uses titles available in the Netflix dataset.
+                </p>
+
+            </div>
+
+
+            <!-- RESULT PANEL -->
+
+            <div class="panel output">
+
+                <p class="eyebrow">
+                    MODEL OUTPUT
+                </p>
+
+
+                {% if prediction %}
+
+                    <p class="result-caption">
+                        PREDICTED CONTENT TYPE
+                    </p>
+
+                    <h2 class="prediction">
+
+                        {{ prediction.type }}
+
+                    </h2>
+
+                    <h3 class="content-title">
+
+                        {{ prediction.title }}
+
+                    </h3>
+
+                    <p>
+                        Our trained classifier predicts
+                        this title is a {{ prediction.type }}.
+                    </p>
+
+                    {% if prediction.confidence is not none %}
+
+                        <div class="confidence">
+
+                            <div class="confidence-top">
+
+                                <span>Model confidence</span>
+
+                                <strong>
+                                    {{ prediction.confidence }}%
+                                </strong>
+
+                            </div>
+
+                            <div class="progress">
+
+                                <span style="width: {{ prediction.confidence }}%"></span>
+
+                            </div>
+
+                        </div>
+
+                        <p class="note">
+                            Confidence is the model's estimated probability,
+                            not a guarantee of correctness.
+                        </p>
+
+                    {% endif %}
+
+
+                {% elif error %}
+
+                    <div class="error-box">
+
+                        <h2>
+                            Title not found
+                        </h2>
+
+                        <p>
+                            {{ error }}
+                        </p>
+
+                        {% if suggestions %}
+
+                            <p>
+                                Did you mean:
+                            </p>
+
+                            <div class="suggestions">
+
+                                {% for item in suggestions %}
+
+                                    <form method="POST">
+
+                                        <input
+                                            type="hidden"
+                                            name="title"
+                                            value="{{ item }}"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="suggestion-button"
+                                        >
+                                            {{ item }}
+                                        </button>
+
+                                    </form>
+
+                                {% endfor %}
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                {% else %}
+
+                    <h2>
+                        Your prediction
+                        <br>
+                        appears here.
+                    </h2>
+
+                    <p>
+                        Enter a Netflix title to see
+                        its predicted content type.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- CONTENT METADATA -->
+
+        {% if prediction %}
+
+            <section class="panel metadata">
+
+                <p class="eyebrow">
+                    CONTENT INFORMATION
+                </p>
+
+                <h2>
+                    {{ prediction.title }}
+                </h2>
+
+                <div class="metadata-grid">
+
+                    <div>
+                        <small>RELEASE YEAR</small>
+                        <strong>
+                            {{ prediction.release_year }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <small>RATING</small>
+                        <strong>
+                            {{ prediction.rating }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <small>COUNTRY</small>
+                        <strong>
+                            {{ prediction.country }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <small>DIRECTOR</small>
+                        <strong>
+                            {{ prediction.director }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <small>GENRES</small>
+                        <strong>
+                            {{ prediction.genre }}
+                        </strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+
+        <!-- DATASET STATISTICS -->
+
+        <section class="stats">
+
+            <div class="panel">
+
+                <small>DATASET TITLES</small>
+
+                <h2>
+                    {{ "{:,}".format(total) }}
+                </h2>
+
+            </div>
+
+
+            <div class="panel">
+
+                <small>MOVIES</small>
+
+                <h2>
+                    {{ "{:,}".format(distribution["Movie"]) }}
+                </h2>
+
+            </div>
+
+
+            <div class="panel">
+
+                <small>TV SHOWS</small>
+
+                <h2>
+                    {{ "{:,}".format(distribution["TV Show"]) }}
+                </h2>
+
+            </div>
+
+        </section>
+
+
+        <!-- MODEL COMPARISON -->
+
+        <section class="panel metrics">
+
+            <p class="eyebrow">
+                EXPERIMENT RESULTS
+            </p>
+
+            <h2>
+                Model comparison
+            </h2>
+
+
+            {% if results %}
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Model</th>
+
+                                <th>Accuracy</th>
+
+                                <th>Precision</th>
+
+                                <th>Recall</th>
+
+                                <th>F1 Score</th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                            {% for row in results %}
+
+                                <tr>
+
+                                    <td>
+                                        {{ row["Model"] }}
+                                    </td>
+
+                                    <td>
+                                        {{ "%.1f"|format(row["Accuracy"] * 100) }}%
+                                    </td>
+
+                                    <td>
+                                        {{ "%.1f"|format(row["Precision"] * 100) }}%
+                                    </td>
+
+                                    <td>
+                                        {{ "%.1f"|format(row["Recall"] * 100) }}%
+                                    </td>
+
+                                    <td>
+                                        {{ "%.1f"|format(row["F1 Score"] * 100) }}%
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <p>
+                    Model results are not available yet.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer>
+
+            Netflix Content Type Prediction
+
+            <br>
+
+            Built using Python, Scikit-learn and Flask.
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>
